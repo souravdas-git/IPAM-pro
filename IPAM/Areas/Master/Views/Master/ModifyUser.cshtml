@@ -1,0 +1,334 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>View/Modify  User</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tbluser" class="table table-bordered table-sm table-hover text-center">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center"><b>#</b></th>
+                                        <th class="text-center"><b>Name</b></th>
+                                        <th class="text-center"><b>Location</b></th>
+                                        <th class="text-center"><b>ContactNo</b></th>
+                                        <th class="text-center"><b>ZipCode</b></th>
+                                        <th class="text-center"><b>MailId</b></th>
+                                        <th class="text-center"><b>DOB</b></th>
+                                        <th class="text-center"><b>PanNo</b></th>
+                                        <th class="text-center"><b>AadharNo</b></th>
+                                        <th class="text-center"><b>Gender</b></th>
+                                        <th class="text-center"><b>Cast</b></th>
+                                        <th class="text-center"><b>Material Status</b></th>
+                                        <th class="text-center"><b>Action</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="myModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header" style="background-color:#337ab7">
+                <h4 class="modal-title" style="color:white">Modify User Details</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                <input type="hidden" id="hdnuserid" value=""/>
+                <div class="row">
+                    <div class="col-md-4">
+                        <input type="text" id="txtfnm" class="form-control" placeholder="Your FirstName" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtlnm" class="form-control" placeholder="Your LastName" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtaddr" class="form-control" placeholder="Your Address" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="row" style="margin-top:20px;">
+                    <div class="col-md-4">
+                        <input type="text" id="txtphno" class="form-control" placeholder="Your MobileNo" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtpincode" class="form-control" placeholder="Your ZipCode" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtmailid" class="form-control" placeholder="Your MailID" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="row" style="margin-top:20px;">
+                    <div class="col-md-4">
+                        <input type="text" id="txtdob" class="form-control dateFormat" placeholder="Your DOB" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtpan" class="form-control" placeholder="Your PanNo" autocomplete="off" />
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" id="txtaadhar" class="form-control" placeholder="Your AadharNo" autocomplete="off" />
+                    </div>
+                </div>
+                <div class="row" style="margin-top:20px;">
+                    <div class="col-md-4">
+                        <input type="radio" name="gender" value="M" /> M
+                        <input type="radio" name="gender" value="F" /> F
+                    </div>
+                    <div class="col-md-4">
+                        <select id="Ddlcast" class="form-control">
+                            <option value="-1">Select</option>
+                            <option value="General">General</option>
+                            <option value="SC">SC</option>
+                            <option value="OBC">OBC</option>
+                            <option value="ST">ST</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select id="Ddlmaterialstatus" class="form-control">
+                            <option value="-1">Select</option>
+                            <option value="Married">Married</option>
+                            <option value="Unmarried">Unmarried</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="BtnUpdate">Update</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="delModal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header" style="background-color:#337ab7">
+                <h4 class="modal-title" style="color:white">Active Account</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                Do you want to delete this?
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="Btndel">Yes</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">No</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            fn_GetAllUserDetails()
+        });
+        function fn_GetAllUserDetails() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetUserList',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    fn_BindHtmlTable(resp)
+                },
+                error: function (Error) {
+                    console.log("Error :", Error);
+                },
+                complete: function () {
+                    $("#tbluser").DataTable({
+                        mark: true, "lengthMenu": [
+                            [-1, 5, 10, 15, 100],
+                            ["All", 5, 10, 15, 100]
+                        ]
+                    });
+                }
+            });
+        }
+        function fn_BindHtmlTable(ResponseData) {
+            $("#tbluser").DataTable().destroy();
+            $("#tbluser tbody").empty();
+            $.each(ResponseData, function (Index, value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + value.Username + '</td>';
+                Html += '<td class="text-center">' + value.Address + '</td>';
+                Html += '<td class="text-center">' + value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + value.ZipCode + '</td>';
+                Html += '<td class="text-center">' + value.MailID + '</td>';
+                Html += '<td class="text-center">' + value.DOB + '</td>';
+                Html += '<td class="text-center">' + value.PanNO + '</td>';
+                Html += '<td class="text-center">' + value.AadharNo + '</td>';
+                Html += '<td class="text-center">' + value.Gender + '</td>';
+                Html += '<td class="text-center">' + value.Cast + '</td>';
+                Html += '<td class="text-center">' + value.MaterialStatus + '</td>';
+                Html += '<td class="text-center">';
+                Html += '<i class="fa fa-pencil clsedit" data-id="' + value.UserId+'" style="font-size:24px;color:blue" data-toggle="modal" data-target="#myModal"></i> ';
+                Html += '<i class="fa fa-trash-o clsdel" data-id="' + value.UserId +'" style="font-size:24px;color:red;margin-left:5px"  data-toggle="modal" data-target="#delModal"></i>';
+                Html += '</td>';
+                Html += '</tr>';
+                $("#tbluser tbody").append(Html);
+            });
+        }
+        $(document).on('click', '.clsedit', function () {
+            var _useride = $(this).attr("data-id");
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetUserById',
+                data: JSON.stringify({ UserIde: _useride }),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    console.log(resp);
+                    $("#myModal").modal('show');
+                    $("#hdnuserid").val(resp.UserId);
+                    $("#txtfnm").val(resp.Fname);
+                    $("#txtlnm").val(resp.Lname);
+                    $("#txtaddr").val(resp.Address);
+                    $("#txtphno").val(resp.MobileNo);
+                    $("#txtpincode").val(resp.ZipCode);
+                    $("#txtmailid").val(resp.MailID);
+                    $("#txtdob").val(resp.DOB);
+                    $("#txtpan").val(resp.PanNO);
+                    $("#txtaadhar").val(resp.AadharNo);
+                    $("#Ddlcast").val(resp.Cast);
+                    $("#Ddlmaterialstatus").val(resp.MaterialStatus);
+                    $("input[type='radio'][name='gender'][value='" + resp.Gender + "']").prop("checked", true);
+                },
+                error: function (Error) {
+                    console.log("Error :", Error)
+                }
+            });
+        });
+        $(document).on('click', '#BtnUpdate', function () {
+
+            var _fnm = $("#txtfnm").val();
+            var _lnm = $("#txtlnm").val();
+            var _addr = $("#txtaddr").val();
+            var _phno = $("#txtphno").val();
+            var _pin = $("#txtpincode").val();
+            var _mail = $("#txtmailid").val();
+            var _dob = $("#txtdob").val();
+            var _pan = $("#txtpan").val();
+            var _aadhar = $("#txtaadhar").val();
+            var _gender = $("input[type='radio'][name='gender']:checked").val();
+            var _cast = $("#Ddlcast option:selected").val();
+            var _materislstatus = $("#Ddlmaterialstatus option:selected").val();
+            var _useride = $("#hdnuserid").val();
+
+            var JsonData = {
+                UserId: _useride,
+                Fname: _fnm,
+                Lname: _lnm,
+                Address: _addr,
+                MobileNo: _phno,
+                ZipCode: _pin,
+                MailID: _mail,
+                DOB: _dob,
+                PanNO: _pan,
+                AadharNo: _aadhar,
+                Gender: _gender,
+                Cast: _cast,
+                MaterialStatus: _materislstatus
+            };
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/UpdateUser',
+                data: JSON.stringify(JsonData),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    if (resp == "UpdateSuccess") {
+                        fn_Reset();
+                        $("#myModal").modal('hide');
+                        toastr["success"]("Record Updated Successfull");
+                        fn_GetAllUserDetails();
+                    } else {
+                        toastr["error"](resp);
+                    }
+
+
+                },
+                error: function (Error) {
+                    console.log("Error: ", Error);
+                }
+            });
+        });
+
+        $(document).on('click', '#Btndel', function () {
+            var _useride = $(this).attr("data-id");
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/UserDelete',
+                data: JSON.stringify({ UserId: _useride}),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    if (resp == "Success") {
+                        $("#delModal").modal('hide');
+                        toastr["success"]("Record Deleted Successfull");
+                        fn_GetAllUserDetails();
+                    } else {
+                        toastr["error"](resp);
+                    }
+
+
+                },
+                error: function (Error) {
+                    console.log("Error: ", Error);
+                }
+            });
+        });
+
+
+        function fn_Reset() {
+            $("input:text").val('');
+            $("select").val("-1");
+            $('input[name="gender"]').prop('checked', false);
+        }
+
+    </script>
+}
+

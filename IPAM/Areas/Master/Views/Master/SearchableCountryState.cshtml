@@ -1,0 +1,159 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Filter List</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label>Country</label>
+                            <select id="Ddlcountry" class="form-control">
+                                <option value="-1">Select</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>State</label>
+                            <select id="DdlState" class="form-control">
+                                <option value="-1">Select</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label>City</label>
+                            <select id="DdlCity" class="form-control">
+                                <option value="-1">Select</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+   <script type="text/javascript">
+       $(document).ready(function () {
+           $("#DdlState").prop("disabled", true);
+           $("#DdlCity").prop("disabled", true);
+        fn_GetCountryList();
+    });
+    function fn_GetCountryList() {
+        $.ajax({
+            Type: "POST",
+            url: '/Master/Master/GetCountryList',
+            contentType: "application/json; charset=utf-8",
+            async: false,
+            cache: false,
+            dataType: "JSON",
+            success: function (resp) {
+                 fn_BindCountryList(resp);
+                
+            },
+            error: function (Error) {
+                console.log("Error :", Error);
+            },
+            complete: function () {
+                $("#Ddlcountry").select2();
+            }
+
+        });
+    }
+       function fn_BindCountryList(ResponseData) {
+            $("#Ddlcountry").empty();
+            $("#Ddlcountry").append('<option value="-1">Select</option>');
+            $.each(ResponseData, function (Index, Value) {
+            $("#Ddlcountry").append('<option value="' + Value.Cid + '">' + Value.CName + '</option>');
+            });
+       }
+
+       $(document).on('change', '#Ddlcountry', function () {
+           var _countryide = $(this).val();
+        
+           if (_countryide == "-1") {
+               $("#DdlState").select2("val", "");
+              
+           //    $("#DdlState").empty();
+               $("#DdlState").select2({
+                   placeholder:"select"
+               });
+            //   $("#DdlState").append('<option value="-1">Select</option>');
+               $("#DdlState").prop("disabled", true);
+               $("#DdlCity").prop("disabled", true);
+               return false;
+           }
+           
+           fn_BindStateList(_countryide);
+       });
+       function fn_BindStateList(_countryide) {
+           $.ajax({
+               type: "POST",
+               url: '/Master/Master/GetStateListByCountry',
+               data: JSON.stringify({ CountryId: _countryide }),
+               contentType: "application/json; charset=utf-8",
+               async: false,
+               cache: false,
+               dataType: "JSON",
+               success: function (resp) {
+                   $("#DdlState").prop("disabled", false);
+                   $("#DdlState").empty();
+                   $("#DdlState").append('<option value="-1">Select</option>');
+                   $.each(resp, function (Index, Value) {
+                       $("#DdlState").append('<option value="' + Value.Sid + '">' + Value.SName + '</option>');
+                   });
+               },
+               error: function (Error) {
+                   console.log("Error", Error);
+               },
+               complete: function () {
+                   $("#DdlState").select2();
+               }
+           });
+       }
+       $(document).on('change', '#DdlState', function () {
+           var _cityide = $(this).val();
+           if (_cityide == "-1") {
+               $("#DdlCity").select2("val", "");
+               //    $("#DdlCity").empty();
+               $("#DdlCity").select2({
+                   placeholder: "select"
+               });
+               //   $("#DdlCity").append('<option value="-1">Select</option>');
+               $("#DdlCity").prop("disabled", true);
+               return false;
+           }
+           fn_BindCityList(_cityide);
+       });
+       function fn_BindCityList(_cityide) {
+           $.ajax({
+               type: "POST",
+               url: '/Master/Master/GetCityListByState',
+               data: JSON.stringify({ StateId: _cityide }),
+               contentType: "application/json; charset=utf-8",
+               async: false,
+               cache: false,
+               dataType: "JSON",
+               success: function (resp) {
+                   $("#DdlCity").prop("disabled", false);
+                   $("#DdlCity").empty();
+                   $("#DdlCity").append('<option value="-1">Select</option>');
+                   $.each(resp, function (Index, Value) {
+                       $("#DdlCity").append('<option value="' + Value.CIid + '">' + Value.CIName + '</option>');
+                   });
+               },
+               error: function (Error) {
+                   console.log("Error", Error);
+               },
+               complete: function () {
+                   $("#DdlCity").select2();
+               }
+           });
+       }
+</script>
+}
+
+

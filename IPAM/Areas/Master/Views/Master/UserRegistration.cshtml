@@ -1,0 +1,151 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Registration Form</h4>
+                </div>
+                <div class="card-body">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Email</label>
+                            <input type="email" id="Txtmailid" class="form-control" placeholder="Enter your email">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Password</label>
+                            <input type="password" id="Txtpwd" class="form-control" placeholder="Enter password">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label>First Name</label>
+                            <input type="text" id="Txtfnm" class="form-control" placeholder="Enter first name">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Last Name</label>
+                            <input type="text" id="Txtlastnm" class="form-control" placeholder="Enter last name">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label>Address</label>
+                            <input type="text" id="Txtaddr" class="form-control" placeholder="Enter address">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Contact Number</label>
+                            <input type="tel" id="Txtphno" class="form-control" placeholder="Enter phone number">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label>Zip Code</label>
+                            <input type="text" id="Txtpincode" class="form-control" placeholder="Enter zip code">
+                        </div>
+                        <div class="col-md-6">
+                            <label>Aadhar No</label>
+                            <input type="text" id="Txtaadharno" class="form-control" placeholder="Enter Aadhar number">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label>Gender</label>
+                            <div>
+                                <input type="radio" name="gender" value="M"> <span>Male</span>
+                                <input type="radio" name="gender" value="F" class="ms-3"> <span>Female</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label>PAN No</label>
+                            <input type="text" id="Txtpanno" class="form-control" placeholder="Enter PAN number">
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <label>Upload File</label>
+                            <input type="file" id="ImageFile" class="form-control" accept="image/*">
+                        </div>
+                    </div>
+
+                </div>
+                <div class="card-footer text-end">
+                    <button type="button" id="Btnsave" class="btn btn-primary">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+        });
+        $("#Btnsave").click(function () {
+            var _MailId = $("#Txtmailid").val();
+            var _Password = $("#Txtpwd").val();
+            var _Fname = $("#Txtfnm").val();
+            var _Lname = $("#Txtlastnm").val();
+            var _Address = $("#Txtaddr").val();
+            var _MobileNo = $("#Txtphno").val();
+            var _zipcode = $("#Txtpincode").val();
+            var _Aadhar = $("#Txtaadharno").val();
+            var _Gender = $("input[type='radio'][name='gender']").val();
+            var _PanNo = $("#Txtpanno").val();
+            
+
+            if (window.FormData !== undefined) {
+                var filedata = new FormData();
+                var filedetails = $("#ImageFile").get(0);
+                var Imagefile = filedetails.files;
+                if (Imagefile.length > 0) {
+                    filedata.append("ImageUpload", Imagefile[0]);
+                }
+                filedata.append("_MailId", _MailId);
+                filedata.append("_Password", _Password);
+                filedata.append("_Fname", _Fname);
+                filedata.append("_Lname", _Lname);
+                filedata.append("_Address", _Address);
+                filedata.append("_MobileNo", _MobileNo);
+                filedata.append("_zipcode", _zipcode);
+                filedata.append("_Aadhar", _Aadhar);
+                filedata.append("_Gender", _Gender);
+                filedata.append("_PanNo", _PanNo);
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Master/Master/SaveUserRegistration',
+                    data: filedata,
+                    contentType: false,
+                    processData: false,
+                    dataType: "JSON",
+                    success: function (Resp) {
+                        if (Resp == "success") {
+                            toastr["success"]("Process Completed Successfully");
+                        } else if (Resp == "Not Success") {
+                            toastr["error"]("Please Choose File!!");
+                        } else {
+                            toastr["error"](Resp)
+                        }
+                    }, error: function (Error) {
+                        console.log("Error :", Error)
+                    }
+                });
+            }
+
+            else {
+                toastr["error"]("File data not support!!");
+                return false;
+            }
+        });
+    </script>
+}

@@ -1,0 +1,99 @@
+﻿
+@{
+    
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>View/Modify  User</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tbluser" class="table table-bordered table-sm table-hover text-center">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center"><b>#</b></th>
+                                        <th class="text-center"><b>Name</b></th>
+                                        <th class="text-center"><b>Location</b></th>
+                                        <th class="text-center"><b>ContactNo</b></th>
+                                        <th class="text-center"><b>ZipCode</b></th>
+                                        <th class="text-center"><b>MailId</b></th>
+                                        <th class="text-center"><b>DOB</b></th>
+                                        <th class="text-center"><b>PanNo</b></th>
+                                        <th class="text-center"><b>AadharNo</b></th>
+                                        <th class="text-center"><b>Gender</b></th>
+                                        <th class="text-center"><b>Cast</b></th>
+                                        <th class="text-center"><b>Material Status</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        
+                    </div>
+                   
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            fn_GetAllUserDetails()
+        });
+        function fn_GetAllUserDetails() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetUserList',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    fn_BindHtmlTable(resp)
+                },
+                error: function (Error) {
+                    console.log("Error :", Error);
+                },
+                complete: function () {
+                    $("#tbluser").DataTable({
+                        mark: true, "lengthMenu": [
+                            [-1, 5, 10, 15, 100],
+                            ["All", 5, 10, 15, 100]
+                        ]
+                    });
+                }
+            });
+        }
+        function fn_BindHtmlTable(ResponseData) {
+            $("#tbluser tbody").empty();
+            $.each(ResponseData, function (Index,value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + value.Username + '</td>';
+                Html += '<td class="text-center">' + value.Address + '</td>';
+                Html += '<td class="text-center">' + value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + value.ZipCode + '</td>';
+                Html += '<td class="text-center">' + value.MailID + '</td>';
+                Html += '<td class="text-center">' + value.DOB + '</td>';
+                Html += '<td class="text-center">' + value.PanNO + '</td>';
+                Html += '<td class="text-center">' + value.AadharNo + '</td>';
+                Html += '<td class="text-center">' + value.Gender + '</td>';
+                Html += '<td class="text-center">' + value.Cast + '</td>';
+                Html += '<td class="text-center">' + value.MaterialStatus + '</td>';
+                Html += '</tr>';
+                $("#tbluser tbody").append(Html);
+            });
+        }
+    </script>
+    }

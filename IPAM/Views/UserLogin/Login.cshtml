@@ -1,0 +1,67 @@
+﻿
+@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Login Form</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Email</label>
+                            <input type="text" id="txtemailid" placeholder="Example@gmail.com" class="form-control" autocomplete="off" />
+                        </div>
+                        <div class="col-md-6">
+                            <label>Password</label>
+                            <input type="password" id="txtpassword" class="form-control" autocomplete="off" />
+                        </div>
+
+                    </div>
+
+                </div>
+                <div class="panel-footer">
+                    <button type="button" style="margin-left:940px;" class="btn btn-primary" id="Btnlogin">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+        });
+        $(document).on('click', '#Btnlogin', function () {
+            var _mailid = $("#txtemailid").val();
+            var _password = $("#txtpassword").val();
+            $.ajax({
+                type: "POST",
+                url: '/UserLogin/CheckUserLogin',
+                data: JSON.stringify({ mailid: _mailid, psw: _password }),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (Resp) {
+                    if (Resp == "Valid") {
+                        window.location.href = "/UserProfile/UserDashboradProfile";
+                    } else if (Resp == "Invalid") {
+                        toastr["error"]("Please provide Correct mailid and password");
+                    } else {
+                        toastr["error"](Resp)
+                    }
+                }, error: function (Error) {
+                    console.log("Error :", Error)
+                }
+            })
+        });
+        
+
+           
+    </script>
+}

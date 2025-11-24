@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewBag.Title</title>
+    <!-- Bootstrap Core CSS -->
+    <link href="/Content/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <!--Toast-->
+    <link href="/Content/vendor/toastr/toastr.min.css" rel="stylesheet" />
+    <!-- Datatable -->
+    <link href="/Content/vendor/datatables/css/datatables.min.css" rel="stylesheet" />
+    <link href="/Content/vendor/datatables/css/datatables.bootstrap.css" rel="stylesheet" />
+    <!-- MetisMenu CSS -->
+    <link href="/Content/vendor/metisMenu/metisMenu.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="/Content/dist/css/sb-admin-2.css" rel="stylesheet">
+    <!-- Morris Charts CSS -->
+    <link href="/Content/vendor/morrisjs/morris.css" rel="stylesheet">
+    <!-- Custom Fonts -->
+    <link href="/Content/vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <!-- Datepicker -->
+    <link href="/Content/vendor/bootstrap-datepicker/css/datepicker.css" rel="stylesheet" />
+    <link href="/Content/vendor/components-md.css" rel="stylesheet" />
+    <!------Bootstrap MultiSelect----->
+    <link href="/Content/vendor/Bootstrap-Multiselect/CSS/bootstrap-multiselect.css" rel="stylesheet" />
+    <!------Autocomplete  css----->
+    <link href="/Content/vendor/Jquery-UI/jquery-ui.css" rel="stylesheet" />
+    <!-- Select2 -->
+    <link href="/Content/vendor/select2/select2.min.css" rel="stylesheet" />
+    <link href="/Content/vendor/select2/select2-bootstrap.min.css" rel="stylesheet" />
+    <link rel="icon" href="~/favicon.ico" type="image/x-icon" />
+    <link rel="shortcut icon" href="~/favicon.ico" type="image/x-icon" />
+    @RenderSection("Style", required: false)
+
+    <style type="text/css">
+        .display-none {
+            display: none;
+        }
+
+        table.dataTable > thead > tr {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        table.dataTable > tbody > tr {
+            text-align: center;
+        }
+
+        .fa {
+            cursor: pointer;
+        }
+
+        .dataTables_wrapper {
+            padding: 1%;
+        }
+    </style>
+</head>
+<body>
+    <div id="wrapper">
+        <!-- Navigation -->
+        <nav class="navbar navbar-default navbar-static-top" role="navigation" style="margin-bottom: 0">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="@Url.Action("Index", "Dashboard")">Profile App</a>
+            </div>
+
+            <ul class="nav navbar-top-links navbar-right">
+                @{
+                    @*string UserName = Convert.ToString(((ProfileApplication.Models.Login)Session["StdLogedUser"]).StdName);
+                        <spam id="spSchName" style="font-weight:bold; font-size:large;">@UserName</spam>*@
+                }
+
+                <li class="dropdown">
+                    <a class="dropdown-toggle" data-toggle="dropdown" href="#">
+                        <i class="fa fa-user fa-fw"></i> <i class="fa fa-caret-down"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-user">
+                        @*<li><a href="#"><i class="fa fa-user fa-fw"></i> User Profile</a></li>
+                            <li class="divider"></li>*@
+                        <li><a href="@Url.Action("Logout","Account")"><i class="fa fa-sign-out fa-fw"></i> Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="navbar-default sidebar" role="navigation">
+                <div class="sidebar-nav navbar-collapse">
+                    <ul class="nav" id="side-menu">
+                        <li>
+                            <a href="/Master/Master/Student"><i class="fa fa-dashboard fa-fw"></i>Add Student</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/ViewUser"><i class="fa fa-dashboard fa-fw">View</i></a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/SearchableCountryState"><i class="fa fa-dashboard fa-fw"></i>Filter Country</a>
+                        </li>
+
+                        <li>
+                            <a href="/Master/Master/ModifyUser"><i class="fa fa-dashboard fa-fw"></i>Update User</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/AddView"><i class="fa fa-dashboard fa-fw"></i>Add and view Student</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/FilterStudent"><i class="fa fa-dashboard fa-fw"></i>Filter Student</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/FilterStudentList"><i class="fa fa-dashboard fa-fw"></i>Filter StudentList</a>
+                        </li>
+
+                        <li>
+                            <a href="/Master/Master/SearchEmployee"><i class="fa fa-dashboard fa-fw"></i>Search Employee</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/MultiSearchEmployee"><i class="fa fa-dashboard fa-fw"></i>MultiSearch Employee</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/AutocompleteSearch"><i class="fa fa-dashboard fa-fw"></i>Filter UserList</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/MultiDelete"><i class="fa fa-dashboard fa-fw"></i>DeleteUser Record</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/SingleFileUpload"><i class="fa fa-dashboard fa-fw"></i>Single File Upload</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/ImageMultiple"><i class="fa fa-dashboard fa-fw"></i>Multiple File Upload</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/MultiselectBox"><i class="fa fa-dashboard fa-fw"></i>Multiple Select Box</a>
+                        </li>
+                        <li>
+                            <a href="/Master/Master/UserRegistration"><i class="fa fa-dashboard fa-fw"></i>Registration</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div>
+            @RenderBody()
+        </div>
+
+        <footer>
+            <p>&copy; @DateTime.Now.Year - My Attendance Application</p>
+        </footer>
+    </div>
+
+    <!-- jQuery -->
+    <script src="/Content/vendor/jquery/jquery.min.js"></script>
+    <script src="/Content/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="/Content/vendor/bootstrap-datepicker/js/bootstrap-datepicker.js"></script>
+    <script src="/Content/vendor/metisMenu/metisMenu.min.js"></script>
+    <script src="/Content/vendor/raphael/raphael.min.js"></script>
+    <script src="/Content/vendor/morrisjs/morris.min.js"></script>
+    <!--Toast-->
+    <script src="/Content/vendor/toastr/toastr.min.js"></script>
+    @*<script src="/Content/data/morris-data.js"></script>*@
+    @*<script src="/Content/dist/js/sb-admin-2.js"></script>*@
+    <!-- DATATABLE-->
+    <script src="/Content/vendor/datatables/js/datatable.js"></script>
+    <script src="/Content/vendor/datatables/js/datatables.min.js"></script>
+    <script src="/Content/vendor/datatables/js/datatables.bootstrap.js"></script>
+    <!------Bootstrap MultiSelect----->
+    <script src="/Content/vendor/Bootstrap-Multiselect/JS/bootstrap-multiselect.js"></script>
+    <!------Autocomplete  js----->
+    <script src="/Content/vendor/Jquery-UI/jquery-ui.js"></script>
+    <!-- BEGIN COMMON JS FILE -->
+    <script src="/Content/vendor/select2/select2.min.js"></script>
+    <script src="/Common/JS/ajaxSpiner.js"></script>
+    <script src="/Common/JS/dataTableInit.js"></script>
+    <script src="/Common/JS/Error.js"></script>
+    <script src="/Common/JS/Utility.js"></script>
+    <script type="text/javascript">
+        var ErrorDiv = $("#errorBlock").find(".alert.alert-danger.display-none");
+        var SuccessDiv = $("#errorBlock").find(".alert.alert-success.display-none");
+
+        $('.dateFormat').datepicker({
+            language: 'en',
+            format: 'dd-M-yy',
+            todayHighlight: true,
+            autoclose: true
+        });
+
+        function FormSuccessError(Message, Status, parrentID, ScrollDiv) {
+            hideAlert();
+            if (Status == "Error") {
+                FormError(Message, Status, parrentID);
+                ErrorDiv.show();
+            }
+            else if (Status == "Success") {
+                FormError(Message, Status, parrentID);
+                SuccessDiv.show();
+            }
+            ScrollToForm(ScrollDiv);
+        }
+        function ScrollToForm(container) {
+            $("html, body").animate({ scrollTop: $('#' + container).offset().top }, "slow");
+        }
+        function ScrollToTop() {
+            $('html, body').animate({ scrollTop: 0 }, "slow");
+        }
+
+        function hideAlert() {
+            SuccessDiv.hide();
+            ErrorDiv.hide();
+        }
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

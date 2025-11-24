@@ -1,0 +1,368 @@
+﻿
+@{
+    
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Add User</b></div>
+                <div class="panel-body">
+                    <input type="hidden" id="hdnuserid" value="" />
+                    <div class="row">
+                        <div class="col-md-4">
+                            <input type="text" id="Txtfnm" class="form-control" placeholder="Your FirstName" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtlnm" class="form-control" placeholder="Your LastName" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtaddr" class="form-control" placeholder="Your Address" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="text" id="Txtphn" class="form-control" placeholder="Your MobileNo" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtpin" class="form-control" placeholder="Your ZipCode" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtmail" class="form-control" placeholder="Your MailID" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="text" id="Txtdob" class="form-control dateFormat" placeholder="Your DOB" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtpan" class="form-control" placeholder="Your PanNo" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="Txtaadh" class="form-control" placeholder="Your AadharNo" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="radio" name="gender" value="M" style="border:double" />M
+                            <input type="radio" name="gender" value="F" />F
+                        </div>
+                        <div class="col-md-4">
+                            <select id="Ddlcast" class="form-control">
+                                <option value="-1">Select</option>
+                                <option value="General">General</option>
+                                <option value="SC">SC</option>
+                                <option value="OBC">OBC</option>
+                                <option value="ST">ST</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="Ddlmaterialstatus" class="form-control">
+                                <option value="-1">Select</option>
+                                <option value="Married">Married</option>
+                                <option value="Unmarried">Unmarried</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <button type="button" style="margin-left:1090px;" id="Btnsave" class="btn btn-primary">Submit</button>
+                </div>
+            </div>
+        </div>
+        <div class="row" style="margin-top:10px;" id="UserDiv">
+            <div class="col-md-12">
+                <table id="Tbluser" class="table table-bordered table-sm table-hover text-center">
+                    <thead style="background-color:#337ab7">
+                        <tr>
+                            <th class="text-center" style="color:white"><b>#</b></th>
+                            <th class="text-center" style="color:white"><b>Name</b></th>
+                            <th class="text-center" style="color:white"><b>Location</b></th>
+                            <th class="text-center" style="color:white"><b>ContactNo</b></th>
+                            <th class="text-center" style="color:white"><b>ZipCode</b></th>
+                            <th class="text-center" style="color:white"><b>MailId</b></th>
+                            <th class="text-center" style="color:white"><b>DOB</b></th>
+                            <th class="text-center" style="color:white"><b>PanNo</b></th>
+                            <th class="text-center" style="color:white"><b>AadharNo</b></th>
+                            <th class="text-center" style="color:white"><b>Gender</b></th>
+                            <th class="text-center" style="color:white"><b>Cast</b></th>
+                            <th class="text-center" style="color:white"><b>Material Status</b></th>
+                            <th class="text-center" style="color:white"><b>Action</b></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            fn_GetAllUserDetails();
+        });
+        function fn_GetAllUserDetails() {
+            $.ajax({
+                type:"POST",
+                url: '/Master/Master/GetUserList',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    console.log(resp);
+                    fn_BindTable(resp);
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            })
+        }
+        function fn_BindTable(responsable) {
+            $("#Tbluser tbody").empty();
+            $.each(responsable, function (Index,Value) {
+                var slno = Index + 1;
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + slno + '</td>';
+                Html += '<td class="text-center">' + Value.Username + '</td>';
+                Html += '<td class="text-center">' + Value.Address + '</td>';
+                Html += '<td class="text-center">' + Value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + Value.ZipCode + '</td>';
+                Html += '<td class="text-center">' + Value.MailID + '</td>';
+                Html += '<td class="text-center">' + Value.DOB + '</td>';
+                Html += '<td class="text-center">' + Value.PanNO + '</td>';
+                Html += '<td class="text-center">' + Value.AadharNo + '</td>';
+                Html += '<td class="text-center">' + Value.Gender + '</td>';
+                Html += '<td class="text-center">' + Value.Cast + '</td>';
+                Html += '<td class="text-center">' + Value.MaterialStatus + '</td>';
+                Html += '<td class="text-center">';
+                Html += '<i class="fa fa-pencil clsedit" data-id="' + Value.UserId + '" style="font-size:24px;color:blue"></i > ';
+                Html += '</td>';
+                Html += '</tr>';
+                $("#Tbluser tbody").append(Html);
+            });
+        }
+        $(document).on('click', '.clsedit', function () {
+            var _Useride = $(this).attr("data-id");
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetUserById',
+                data: JSON.stringify({ UserIde: _Useride}),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#Btnsave").text("Update");
+                    $("#hdnuserid").val(resp.UserId);
+                    $("#Txtfnm").val(resp.Fname);
+                    $("#Txtlnm").val(resp.Lname);
+                    $("#Txtaddr").val(resp.Address);
+                    $("#Txtphn").val(resp.MobileNo);
+                    $("#Txtpin").val(resp.ZipCode);
+                    $("#Txtmail").val(resp.MailID);
+                    $("#Txtdob").val(resp.DOB);
+                    $("#Txtpan").val(resp.PanNO);
+                    $("#Txtaadh").val(resp.AadharNo);
+                    $("input[type='radio'][name='gender'][value='" + resp.Gender + "']").prop("checked", true);
+                    $("#Ddlcast ").val(resp.Cast);
+                    $("#Ddlmaterialstatus").val(resp.MaterialStatus);
+                    
+                }, error: function (Error) {
+                    console.log("Error :", Error)
+                }
+            });
+        });
+        $(document).on('click', '#Btnsave', function () {
+            var _fnm = $("#Txtfnm").val();
+            var _lnm = $("#Txtlnm").val();
+            var _addr = $("#Txtaddr").val();
+            var _phno = $("#Txtphn").val();
+            var _zip = $("#Txtpin").val();
+            var _mail = $("#Txtmail").val();
+            var _aadh = $("#Txtaadh").val();
+            var _dob = $("#Txtdob").val();
+            var _pan = $("#Txtpan").val();
+            var _gen = $("input[type='radio'][name='gender']:checked").val();
+            var _cast= $("#Ddlcast option:selected").val();
+            var _material = $("#Ddlmaterialstatus option:selected").val();
+            var _useride = $("#hdnuserid").val();
+
+            if (_fnm == "") {
+                toastr["error"]("Please Enter Your First Name");
+                $("#txtfnm").focus();
+                return false;
+            }
+            if (!validateName(_fnm)) {
+                toastr["error"]("Please Enter Your Valid Name");
+                $("#txtfnm").focus();
+                return false;
+            }
+
+
+            if (_lnm == "") {
+                toastr["error"]("Please Enter Your Last Name");
+                $("#Txtlnm").focus();
+                return false;
+            }
+            if (!validateLname(_lnm)) {
+                toastr["error"]("Please Enter Your Valid Last Name");
+                $("#Txtlnm").focus();
+                return false;
+            }
+
+
+            if (_addr == "") {
+                toastr["error"]("Please Enter Your Address");
+                $("#Txtaddr").focus();
+                return false;
+            }
+            
+
+
+            if (_phno == "") {
+                toastr["error"]("Please Enter Your Phone Number");
+                $("#Txtphn").focus();
+                return false;
+            }     
+            if (!validatePhone(_phno)) {
+                toastr["error"]("Please Enter Valid Phone Number");
+                $("#Txtphn").focus();
+                return false;
+            }
+
+
+            if (_zip == "") {
+                toastr["error"]("Please Enter Your pin code");
+                $("#Txtpin").focus();
+                return false;
+            }
+            if (!validatePin(_zip))
+            {
+                toastr["error"]("Please Enter Your Valid pin number");
+                $("#Txtpin").focus();
+                return false;
+            }
+
+            if (_mail == "") {
+                toastr["error"]("Please Enter Your mail");
+                $("#Txtmail").focus();
+                return false;
+            }
+            if (!validateEmail(_mail)) {
+                toastr["error"]("Please Enter Your Valid MailId");
+                $("#Txtmail").focus();
+                return false;
+            }
+            if (_dob == "") {
+                toastr["error"]("Please Enter Your Date Of Birth");
+                $("#Txtdob").focus();
+                return false;
+            }
+            if (_pan == "") {
+                toastr["error"]("Please Enter Your Pan Number");
+                $("#Txtpan").focus();
+                return false;
+            }
+            if (_aadh == "") {
+                toastr["error"]("Please Enter Your Aadhaar Number");
+                $("#Txtaadh").focus();
+                return false;
+            }
+            
+            if ($('input[name="gender"]:checked').length == 0) {
+                toastr["error"]("Please Select Your Gender");               
+                return false;
+            }
+
+            if (_cast == "-1") {
+                toastr["error"]("Please Select Your Cast");              
+                return false;
+            }
+
+            if (_material == "-1") {
+                toastr["error"]("Please Select Your materialstatus");
+                return false;
+            }
+            function validateEmail(email) {
+                var emailReg = /^([a-zA-Z0-9_.+-])+\@@(([a-zA-Z0-9-])+\.)+([a-zA-Z0-9]{2,4})+$/;
+                return emailReg.test(email);
+            }
+            function validatePin(pin) {
+                var pinReg = /^\d{6}$/;
+                return pinReg.test(pin);
+            }
+            function validateName(name) {
+                var nameReg = /^[a-zA-Z\s]{1,50}$/;
+                return nameReg.test(name);
+            }
+            function validateLname(Lname) {
+                var LnameReg = /^[a-zA-Z\s]{1,50}$/;
+                return LnameReg.test(Lname);
+            }
+            function validatePhone(phone) {
+                var phoneRegex = /^\d{10}$/;
+                return phoneRegex.test(phone);
+            }
+
+            var jsonData = {
+                Fname: _fnm,
+                Lname: _lnm,
+                Address: _addr,
+                MobileNo: _phno,
+                ZipCode: _zip,
+                MailID: _mail,
+                DOB: _dob,
+                PanNO: _pan,
+                AadharNo: _aadh,
+                Gender: _gen,
+                Cast: _cast,
+                MaterialStatus: _material,
+                HId: _useride
+            };
+
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/AddEdit',
+                data: JSON.stringify(jsonData),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    if (resp == "Success") {
+                        fn_rest();
+                        toastr["success"]("Record Saved Successfull");
+                        fn_GetAllUserDetails();
+                    }
+                    else if (resp == "UpdateSuccess") {
+                        fn_rest();
+                        toastr["success"]("Record Update Successfull");
+                        fn_GetAllUserDetails();
+                        $("#Btnsave").text("Submit");
+                    }
+                    else if (resp == "Exists") {
+                        fn_rest();
+                        toastr["error"]("Mailid Already Exists..");
+                    }
+                    else {
+                        toastr["error"](resp);
+                    }
+                }, error: function (Error) {
+                    console.log("Error :", Error)
+                }
+
+            });
+            
+        });
+        function fn_rest() {
+            $("input:text").val('');
+            $("select").val("-1");
+            $('input[name="gender"]').prop('checked', false);
+            $("#hdnuserid").val('');
+        }
+    </script>
+    }
+

@@ -1,0 +1,139 @@
+﻿
+@{
+    ViewBag.Title = "Student";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Add Student</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <input type="text" id="txtfnm" class="form-control" placeholder="Your FirstName" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtlnm" class="form-control" placeholder="Your LastName" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtaddr" class="form-control" placeholder="Your Address" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="text" id="txtphno" class="form-control" placeholder="Your MobileNo" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtpincode" class="form-control" placeholder="Your ZipCode" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtmailid" class="form-control" placeholder="Your MailID" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="text" id="txtdob" class="form-control dateFormat" placeholder="Your DOB" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtpan" class="form-control" placeholder="Your PanNo" autocomplete="off" />
+                        </div>
+                        <div class="col-md-4">
+                            <input type="text" id="txtaadhar" class="form-control" placeholder="Your AadharNo" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row" style="margin-top:20px;">
+                        <div class="col-md-4">
+                            <input type="radio" name="gender" value="M" /> M
+                            <input type="radio" name="gender" value="F" /> F
+                        </div>
+                        <div class="col-md-4">
+                            <select id="Ddlcast" class="form-control">
+                                <option value="-1">Select</option>
+                                <option value="General">General</option>
+                                <option value="SC">SC</option>
+                                <option value="OBC">OBC</option>
+                                <option value="ST">ST</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="Ddlmaterialstatus" class="form-control">
+                                <option value="-1">Select</option>
+                                <option value="Married">Married</option>
+                                <option value="Unmarried">Unmarried</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+               <div class="panel-footer">
+                   <button type="button" style="margin-left:940px;" class="btn btn-primary" id="btnsave">Submit</button>
+               </div>
+            </div>
+            </div>
+        </div>
+    </div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).on('click', '#btnsave', function () {
+            var _fnm = $("#txtfnm").val();
+            var _lnm = $("#txtlnm").val();
+            var _addr = $("#txtaddr").val();
+            var _phno = $("#txtphno").val();
+            var _pin = $("#txtpincode").val();
+            var _mail = $("#txtmailid").val();
+            var _dob = $("#txtdob").val();
+            var _pan = $("#txtpan").val();
+            var _aadhar = $("#txtaadhar").val();
+            var _gender = $("input[type='radio'][name='gender']:checked").val();
+            var _cast = $("#Ddlcast option:selected").val();
+            var _materislstatus = $("#Ddlmaterialstatus option:selected").val();
+
+
+            var JsonData = {
+                Fname: _fnm,
+                Lname: _lnm,
+                Address: _addr,
+                MobileNo: _phno,
+                ZipCode: _pin,
+                MailID: _mail,
+                DOB: _dob,
+                PanNO: _pan,
+                AadharNo: _aadhar,
+                Gender: _gender,
+                Cast: _cast,
+                MaterialStatus:_materislstatus
+            };
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/AddUser',
+                data: JSON.stringify(JsonData),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    if (resp == "Success") {
+                        fn_Reset();
+                        toastr["success"]("Record Saved Successfull");
+                    } else {
+                        toastr["error"](resp);
+                    }
+                        
+
+                },
+                error: function (Error) {
+                    console.log("Error: ", Error);
+                }
+            });
+        });
+        function fn_Reset() {
+            $("input:text").val('');
+            $("select").val("-1");
+            $('input[name="gender"]').prop('checked', false);
+        }
+    </script>
+    }
+
+

@@ -1,0 +1,202 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Filter List</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <strong>Select Country</strong>
+                            <select id="DdlCountry" class="form-control" multiple></select>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Select State</strong>                
+                            <select id="DdlState" class="form-control" multiple></select>
+                        </div>
+                        <div class="col-md-4">
+                            <strong>Select City</strong>                        
+                            <select id="DdlCity" class="form-control" multiple></select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="margin-top:10px;">
+                            <table id="tblemployee" class="table table-bordered table-sm table-hover text-center">
+                                <thead style="background-color:#337ab7;">
+                                    <tr>
+                                        <th class="text-center" style="color:white;"><b>#</b></th>
+                                        <th class="text-center" style="color:white;"><b>Employee Name</b></th>
+                                        <th class="text-center" style="color:white;"><b>MailId</b></th>
+                                        <th class="text-center" style="color:white;"><b>Mobile No</b></th>
+                                        <th class="text-center" style="color:white;"><b>DOB</b></th>
+                                        <th class="text-center" style="color:white;"><b>Gender</b></th>
+                                        <th class="text-center" style="color:white;"><b>Country</b></th>
+                                        <th class="text-center" style="color:white;"><b>State</b></th>
+                                        <th class="text-center" style="color:white;"><b>City</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        var _countryide = "";
+        var _stateide = "";
+        var _cityide = "";
+        $(document).ready(function () {
+            GetCountry();
+            fn_EmployeeDetails(_countryide, _stateide, _cityide);
+            $('#DdlCountry').multiselect({
+                includeSelectAllOption: true, 
+            });
+            $('#DdlState').multiselect({
+                includeSelectAllOption: true,
+            });
+            $('#DdlCity').multiselect({
+                includeSelectAllOption: true,
+            });
+        });
+
+        function GetCountry() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetMCountry',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#DdlCountry").empty();
+                   
+                    $.each(resp, function (Index, Value) {
+                        $("#DdlCountry").append('<option value="' + Value.Cid + '">' + Value.CName + '</option>');
+                    });
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+        $(document).on('change', '#DdlCountry', function () {
+            _countryide = $(this).val().join(',');
+            _stateide = "";
+            _cityide = "";
+            GetState(_countryide);
+            GetCity(_stateide);
+            fn_EmployeeDetails(_countryide, _stateide, _cityide);
+        });
+        function GetState(CountID) {
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify({ Countryide: CountID }),
+                url: '/Master/Master/GetMStateByCountry',
+
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#DdlState").empty();
+                    
+                    $.each(resp, function (Index, Value) {
+                        $("#DdlState").append('<option value="' + Value.Sid + '">' + Value.SName + '</option>');
+                    });
+                    $("#DdlState").multiselect('destroy');
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }, complete: function () {
+                    $("#DdlState").multiselect({
+                        includeSelectAllOption: true, 
+                    });
+                }
+            });
+        }
+
+        $(document).on('change', '#DdlState', function () {
+            _stateide = $(this).val().join(',');
+            _cityide = "";
+            GetCity(_stateide);
+            fn_EmployeeDetails(_countryide, _stateide, _cityide);
+        });
+        function GetCity(StateID) {
+            $.ajax({
+                type: "POST",
+                data: JSON.stringify({ stateide: StateID }),
+                url: '/Master/Master/GetMCityByState',
+
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#DdlCity").empty();
+                    
+                    $.each(resp, function (Index, Value) {
+                        $("#DdlCity").append('<option value="' + Value.CIid + '">' + Value.CIName + '</option>');
+                    });
+                    $("#DdlCity").multiselect('destroy');
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }, complete: function () {
+                    $("#DdlCity").multiselect({
+                        includeSelectAllOption: true,
+                    });
+                }
+            });
+        }
+        $(document).on('change', '#DdlCity', function () {
+            _cityide = $(this).val().join(',');
+
+
+            fn_EmployeeDetails(_countryide, _stateide, _cityide);
+        });
+        function fn_EmployeeDetails(_countryide, _stateide, _cityide) {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetMEmployeeDetailsByCountryStateCity',
+                data: JSON.stringify({ CountryIde: _countryide, StateIde: _stateide, CityIde: _cityide }),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    fn_BindHtml(resp);
+                }, error: function (Error) {
+                    console.log("Error :", Error)
+                }
+            });
+        }
+        function fn_BindHtml(resp) {
+            $("#tblemployee tbody").empty();
+            $.each(resp, function (Index, Value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + Value.EmployeeName + '</td>';
+                Html += '<td class="text-center">' + Value.MailID + '</td>';
+                Html += '<td class="text-center">' + Value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + Value.DOB + '</td>';
+                Html += '<td class="text-center">' + Value.Gender + '</td>';
+                Html += '<td class="text-center">' + Value.CName + '</td>';
+                Html += '<td class="text-center">' + Value.SName + '</td>';
+                Html += '<td class="text-center">' + Value.CIName + '</td>';
+                Html += '</tr>';
+                $("#tblemployee tbody").append(Html);
+
+            });
+        }
+    </script>
+    }

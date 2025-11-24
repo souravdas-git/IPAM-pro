@@ -1,0 +1,162 @@
+﻿
+@{
+    
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Filter List</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label>Class</label>
+                            <select id="DdlClass" class="form-control">
+                                <option value="">Select</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Section</label>
+                            <select id="DdlSection" class="form-control">
+                                <option value="">Select</option>
+                            </select>
+                        </div>
+                        
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="margin-top:10px;">
+                            <table id="tblstudent"  class="table table-bordered table-sm table-hover text-center">
+                                <thead style="background-color:#337ab7;">
+                                    <tr>
+                                        <th class="text-center" style="color:white;"><b>#</b></th>
+                                        <th class="text-center" style="color:white;"><b>RollNo</b></th>
+                                        <th class="text-center" style="color:white;"><b>Name</b></th>
+                                        <th class="text-center" style="color:white;"><b>MailId</b></th>
+                                        <th class="text-center" style="color:white;"><b>Location</b></th>
+                                        <th class="text-center" style="color:white;"><b>ContactNo</b></th>
+                                        <th class="text-center" style="color:white;"><b>ZipCode</b></th>
+                                        <th class="text-center" style="color:white;"><b>Class</b></th>
+                                        <th class="text-center" style="color:white;"><b>Section</b></th>
+                                        <th class="text-center" style="color:white;"><b>Gender</b></th>
+                                        <th class="text-center" style="color:white;"><b>DOB</b></th>
+                                        <th class="text-center" style="color:white;"><b>Guardian Name</b></th>
+                                        <th class="text-center" style="color:white;"><b>Ocupation</b></th>
+                                        <th class="text-center" style="color:white;"><b>Age</b></th>
+                                        <th class="text-center" style="color:white;"><b>Guardian MobileNo</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        var ClassID = "";
+        var SectionID = "";
+        $(document).ready(function () {
+            classList();
+            SectionList();
+            fun_GetStudentDetails(ClassID, SectionID);
+        });
+        function classList() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetclassUser',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#DdlClass").empty();
+                    $("#DdlClass").append('<option value="">Select</option>');
+                    $.each(resp, function (Index,Value) {
+                        $("#DdlClass").append('<option value="' + Value.ClassID + '">' + Value.ClassName +'</option>');
+                    });
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+       
+        function SectionList() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetsectionUser',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#DdlSection").empty();
+                    $("#DdlSection").append('<option value="">Select</option>');
+                    $.each(resp, function (Index, Value) {
+                        $("#DdlSection").append('<option value="' + Value.SectionID + '">' + Value.SectionName + '</option>');
+                    });
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+
+        function fun_GetStudentDetails(_classId, _sectionId) {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/GetStudentDetailsByClassSection',
+                data: JSON.stringify({ StudentClass: _classId, StudentSection: _sectionId}),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    fn_BindHtmlTable(resp);
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+
+        function fn_BindHtmlTable(ResponseData) {
+            $("#tblstudent tbody").empty();
+            $.each(ResponseData, function (Index, Value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + Value.RollNO + '</td>';
+                Html += '<td class="text-center">' + Value.StudentName + '</td>';
+                Html += '<td class="text-center">' + Value.Email + '</td>';
+                Html += '<td class="text-center">' + Value.PresentAddress + '</td>';
+                Html += '<td class="text-center">' + Value.Contact + '</td>';
+                Html += '<td class="text-center">' + Value.Zip + '</td>';
+                Html += '<td class="text-center">' + Value.ClassName + '</td>';
+                Html += '<td class="text-center">' + Value.SectionName + '</td>';
+                Html += '<td class="text-center">' + Value.Gender + '</td>';
+                Html += '<td class="text-center">' + Value.DOB + '</td>';
+                Html += '<td class="text-center">' + Value.GuardainName + '</td>';
+                Html += '<td class="text-center">' + Value.Occupation + '</td>';
+                Html += '<td class="text-center">' + Value.GuardainAge + '</td>';
+                Html += '<td class="text-center">' + Value.GuardianMobile + '</td>';
+                Html += '</tr>';
+                $("#tblstudent tbody").append(Html);
+            });
+        }
+        $(document).on('change', '#DdlClass', function () {
+             ClassID = $(this).val();
+            fun_GetStudentDetails(ClassID, SectionID)
+        })
+        $(document).on('change', '#DdlSection', function () {
+            SectionID = $(this).val();
+            fun_GetStudentDetails(ClassID, SectionID)
+        })
+
+    </script>
+}

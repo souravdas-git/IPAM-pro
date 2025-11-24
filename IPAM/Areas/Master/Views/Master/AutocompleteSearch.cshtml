@@ -1,0 +1,125 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Filter User</b></div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label><b>Enter Search Key</b></label>
+                            <input type="text" id="txtautocomplete" class="form-control" autocomplete="off" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="margin-top:10px;">
+                            <table id="tbluser" class="table table-bordered table-sm table-hover text-center">
+                                <thead style="background-color:#337ab7">
+                                    <tr>
+                                        <th class="text-center"><b>#</b></th>
+                                        <th class="text-center"><b>Name</b></th>
+                                        <th class="text-center"><b>Location</b></th>
+                                        <th class="text-center"><b>ContactNo</b></th>
+                                        <th class="text-center"><b>ZipCode</b></th>
+                                        <th class="text-center"><b>MailId</b></th>
+                                        <th class="text-center"><b>DOB</b></th>
+                                        <th class="text-center"><b>PanNo</b></th>
+                                        <th class="text-center"><b>AadharNo</b></th>
+                                        <th class="text-center"><b>Gender</b></th>
+                                        <th class="text-center"><b>Cast</b></th>
+                                        <th class="text-center"><b>Material Status</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#tbluser").hide();
+            fn_initAutocomplete();
+        });
+        function fn_initAutocomplete() {
+            $("#txtautocomplete").autocomplete({
+                source: function (request, response) {
+                    $.ajax({
+                        type: "POST",
+                        url: '/Master/Master/SearchUserAutocomplete',
+                        data: JSON.stringify({ search: request.term }),
+                        contentType: "application/json; charset=utf-8",
+                        async: false,
+                        cache: false,
+                        dataType: "JSON",
+                        success: function (ResponseData) {
+                            response($.map(ResponseData, function (item) {
+                                return { label: item.UserName, value: item.UserName };
+                            }));
+                        }, error: function (Error) {
+                            console.log("Error :", Error);
+                        }
+                    });
+                },
+                select: function (event, ui) {
+               //     console.log(ui.item.value);
+                    fn_UserList(ui.item.value);
+                   
+                }
+            })
+        }
+        function fn_UserList(Fnm) {
+  //          console.log(Fnm);
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/AutocompleteShowUserList',
+                data: JSON.stringify({ _Fname: Fnm }),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    $("#tbluser").show();
+        //            console.log(resp);
+                    fn_BindHtmlTable(resp);
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+        function fn_BindHtmlTable(ResponseData) {
+            $("#tbluser tbody").empty();
+            $.each(ResponseData, function (Index, value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + value.Username + '</td>';
+                Html += '<td class="text-center">' + value.Address + '</td>';
+                Html += '<td class="text-center">' + value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + value.ZipCode + '</td>';
+                Html += '<td class="text-center">' + value.MailID + '</td>';
+                Html += '<td class="text-center">' + value.DOB + '</td>';
+                Html += '<td class="text-center">' + value.PanNO + '</td>';
+                Html += '<td class="text-center">' + value.AadharNo + '</td>';
+                Html += '<td class="text-center">' + value.Gender + '</td>';
+                Html += '<td class="text-center">' + value.Cast + '</td>';
+                Html += '<td class="text-center">' + value.MaterialStatus + '</td>';
+                Html += '</tr>';
+                $("#tbluser tbody").append(Html);
+            });
+        }
+        
+    </script>
+    }

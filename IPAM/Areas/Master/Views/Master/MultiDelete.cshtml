@@ -1,0 +1,119 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>View/Modify  User</b></div>
+                <div class="panel-body">
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tbluser" class="table table-bordered table-sm table-hover text-center">
+                                <thead style="background-color:#337ab7">
+                                    <tr>
+                                        <th class="text-center" style="color:white"><b>#</b></th>
+                                        <th class="text-center" style="color:white"><b>Slno</b></th>
+                                        <th class="text-center" style="color:white"><b>Name</b></th>
+                                        <th class="text-center" style="color:white"><b>Location</b></th>
+                                        <th class="text-center" style="color:white"><b>ContactNo</b></th>
+                                        <th class="text-center" style="color:white"><b>ZipCode</b></th>
+                                        <th class="text-center" style="color:white"><b>MailId</b></th>
+                                        <th class="text-center" style="color:white"><b>DOB</b></th>
+                                        <th class="text-center" style="color:white"><b>PanNo</b></th>
+                                        <th class="text-center" style="color:white"><b>AadharNo</b></th>
+                                        <th class="text-center" style="color:white"><b>Gender</b></th>
+                                        <th class="text-center" style="color:white"><b>Cast</b></th>
+                                        <th class="text-center" style="color:white"><b>Material Status</b></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="row" style="float:right;margin-right:5px">
+                        <button type="button" id="Btndelete" class="btn btn-primary">Delete</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            GetAllUser();
+        });
+        function GetAllUser() {
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/Viewemp',
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    BindHtml(resp);
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+        }
+        function BindHtml(ResponseData) {
+            $("#tbluser tbody").empty();
+            $.each(ResponseData, function (Index, value) {
+                var Slno = (Index + 1);
+                var Html = '';
+                Html += '<tr>';
+                Html += '<td><input type="checkbox" data-id="' + value.UserId +'" class="Clscheck" style="width:20px;height:20px;border:2pxsolid #333;border-radius:4px;background-color: white;display:inline-block;" /></td>';
+                Html += '<td class="text-center">' + Slno + '</td>';
+                Html += '<td class="text-center">' + value.Username + '</td>';
+                Html += '<td class="text-center">' + value.Address + '</td>';
+                Html += '<td class="text-center">' + value.MobileNo + '</td>';
+                Html += '<td class="text-center">' + value.ZipCode + '</td>';
+                Html += '<td class="text-center">' + value.MailID + '</td>';
+                Html += '<td class="text-center">' + value.DOB + '</td>';
+                Html += '<td class="text-center">' + value.PanNO + '</td>';
+                Html += '<td class="text-center">' + value.AadharNo + '</td>';
+                Html += '<td class="text-center">' + value.Gender + '</td>';
+                Html += '<td class="text-center">' + value.Cast + '</td>';
+                Html += '<td class="text-center">' + value.MaterialStatus + '</td>';
+                Html += '</tr>';
+                $("#tbluser tbody").append(Html);
+            });
+        }
+        $(document).on('click', '#Btndelete', function () {
+            var _useride = '';
+            $('.Clscheck').each(function () {
+                if ($(this).prop("checked") == true) {
+                    _useride += $(this).attr("data-id")+",";
+                }
+            });
+            $.ajax({
+                type: "POST",
+                url: '/Master/Master/DeleteActiveUserRecored',
+                data: JSON.stringify({ useride: _useride.replace(/,\s*$/, "") }),
+                contentType: "application/json; charset=utf-8",
+                async: false,
+                cache: false,
+                dataType: "JSON",
+                success: function (resp) {
+                    if (resp == "Success") {
+                        toastr["success"]("Recored Deleted Successfull");
+                        GetAllUser();
+                    }
+                }, error: function (Error) {
+                    console.log("Error :", Error);
+                }
+            });
+            console.log(_useride.replace(/,\s*$/, ""));
+        });
+    </script>
+
+    }

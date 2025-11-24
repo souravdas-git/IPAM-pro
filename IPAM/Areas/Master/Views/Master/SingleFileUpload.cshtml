@@ -1,0 +1,89 @@
+﻿
+@{
+
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="page-wrapper">
+    <div class="row" id="div_Scroll">
+        <div class="col-lg-12" style="margin-top: 1%;">
+            <div class="panel panel-primary">
+                <div class="panel-heading"><b>Single FileUpload</b></div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label><b>Choose File</b></label>
+                            <div class="form-inline d-flex align-items-center gap-2" >
+                                <input type="file" name="UploadFile" id="DocumentUpload" style="width:650px;" class="form-control w-auto" accept="image/*" />
+                                <button type="button" id="BtnUpload" class="btn btn-primary">Submit</button>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>  
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+        });
+        $(document).on('click', '#BtnUpload', function () {
+            if (window.FormData !== undefined) {
+                var filedata = new FormData();
+                var filedetails = $("#DocumentUpload").get(0);
+                var ImageFile = filedetails.files;
+                if (ImageFile.length > 0) {
+                    var fileName = ImageFile[0].name;
+                    if (!validateImage(fileName)){
+                        toastr["error"]("Invalid file type! Only JPG, JPEG, and PNG images are allowed.");
+                        fn_rest();
+                        return false;
+                    }
+                    filedata.append("ImageUploadFile", ImageFile[0]);
+                }
+                
+
+                function validateImage(fileName) {
+                    var imageRegex = /\.(jpg|jpeg|png)$/i;
+                    return imageRegex.test(fileName);
+                }
+                $.ajax({
+                    type: "POST",
+                    url: '/Master/Master/SaveDocument',
+                    data: filedata,
+                    contentType: false,
+                    processData: false,
+                    dataType: "JSON",
+                    success: function (Resp) {
+                        if (Resp == "Success") {
+                            toastr["success"]("File Upload successfully");
+                            fn_rest();
+                        }
+                        else if (Resp == "Not Success") {
+                            toastr["error"]("Please choose File!");
+                            fn_rest();
+                        } else {
+                            toastr["error"](Resp);
+                            fn_rest();
+                        }
+                    }, error: function (Error) {
+                        console.log("Error :", Error);
+                        fn_rest();
+                    }
+
+                });
+            }
+            else {
+                toastr["error"]("File data not support!");
+                return false;
+            }
+        });
+
+        function fn_rest() {
+            $("#DocumentUpload").val('');
+        }
+    </script>
+    }
